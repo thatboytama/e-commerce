@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopWave - Modern E-Commerce Store</title>
+    <meta name="description" content="Feature-rich online store template with product grids, cart UI, and checkout pages.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Logo & Bank Details Styles -->
+    <style>
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .logo-img {
+            height: 32px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .logo-name {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: inherit; 
+        }
+
+        /* Bank Details Section Styles */
+        .bank-details-box {
+            margin-top: 15px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .bank-details-box h4 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .bank-detail-row {
+            margin: 8px 0;
+            font-size: 0.95rem;
+            color: #444;
+        }
+
+        .account-number {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #0066cc;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+        }
+
+        .account-number:active {
+            color: #004499;
+        }
+
+        .transfer-note {
+            margin: 15px 0 10px;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .proof-note {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="showShop()">
+                <img src="images/ronaldo - Copy.webp" alt="ShopWave Logo" class="logo-img">
+                <span class="logo-name">ShopWave</span>
+            </a>
+
+            <div class="search-bar">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" placeholder="Search for products..." id="searchInput">
+            </div>
+
+            <div class="nav-actions">
+                <button class="cart-btn" onclick="toggleCart()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Shop View -->
+    <main class="shop-view" id="shopView">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Discover Premium Tech & Gadgets</h1>
+                <p>Upgrade your lifestyle with our curated collection of high-quality electronics and accessories.</p>
+                <a href="#products" class="btn btn-primary">Shop Now</a>
+            </div>
+        </section>
+
+        <section class="shop-section" id="products">
+            <div class="section-header">
+                <h2>Featured Products</h2>
+                <div class="filters">
+                    <button class="filter-btn active" data-category="all">All</button>
+                    <button class="filter-btn" data-category="electronics">Electronics</button>
+                    <button class="filter-btn" data-category="audio">Audio</button>
+                    <button class="filter-btn" data-category="wearables">Wearables</button>
+                </div>
+            </div>
+            <div class="product-grid" id="productGrid">
+                <!-- Products injected via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Drawer -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <aside class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>Your Cart (<span id="cartCountHeader">0</span>)</h3>
+            <button class="close-cart" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items injected via JS -->
+        </div>
+        
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total</span>
+                <!-- script.js updates this ID, so we read from it -->
+                <span id="cartTotal">₦0</span>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn" onclick="showBankDetails()" disabled>
+                Proceed to Checkout
+            </button>
+        </div>
+    </aside>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Manual Payment & Fee Logic Script -->
+    <script>
+        // 1. Function to calculate dynamic processing fee based on cart total
+        function calculateProcessingFee(totalAmount) {
+            let fee = totalAmount * 0.02; // 2% of total
+            if (fee < 500) fee = 500;     // Minimum fee of ₦500
+            if (fee > 5000) fee = 5000;   // Maximum fee capped at ₦5,000
+            return Math.round(fee);
+        }
+
+        // 2. Function to format numbers to Naira
+        function formatNaira(amount) {
+            return '₦' + amount.toLocaleString('en-NG');
+        }
+
+        // 3. Show Bank Details and Calculate Final Totals
+        function showBankDetails() {
+            // Read directly from the #cartTotal element that your script.js already updates
+            const currentTotalText = document.getElementById('cartTotal').innerText;
+            const baseAmount = parseFloat(currentTotalText.replace(/[^0-9.-]+/g, "")) || 0;
+
+            if (baseAmount <= 0) {
+                alert("Your cart is empty. Please add items before checking out.");
+                return;
+            }
+
+            // Calculate fee and final total
+            const fee = calculateProcessingFee(baseAmount);
+            const finalTotal = baseAmount + fee;
+
+            // Dynamically replace the cart footer with the breakdown and bank details
+            // This prevents any conflicts with your existing script.js
+            const cartFooter = document.querySelector('.cart-footer');
+            cartFooter.innerHTML = `
+                <div class="cart-total" style="font-size: 0.95em; color: #666;">
+                    <span>Subtotal</span>
+                    <span>${formatNaira(baseAmount)}</span>
+                </div>
+                <div class="cart-total" style="font-size: 0.95em; color: #666; margin-top: 4px;">
+                    <span>Processing Fee</span>
+                    <span>${formatNaira(fee)}</span>
+                </div>
+                <div class="cart-total" style="font-weight: 800; font-size: 1.15em; margin-top: 8px; padding-top: 8px; border-top: 1px solid #eee;">
+                    <span>Total to Pay</span>
+                    <span>${formatNaira(finalTotal)}</span>
+                </div>
+                
+                <button class="checkout-btn" disabled style="margin-top: 15px; background-color: #ccc; cursor: not-allowed; border-color: #ccc;">
+                    Checkout Initiated
+                </button>
+                
+                <div class="bank-details-box">
+                    <h4>🏦 Bank Transfer Details</h4>
+                    <div class="bank-detail-row"><strong>Bank:</strong> Zenith Bank</div>
+                    <div class="bank-detail-row"><strong>Account Name:</strong> Tamaraebi Edotimi</div>
+                    <div class="bank-detail-row">
+                        <strong>Account Number:</strong> 
+                        <span class="account-number" onclick="copyAccountNumber()" title="Click to copy">2050500424</span>
+                    </div>
+                    
+                    <p class="transfer-note">
+                        Please transfer exactly: <strong style="font-size: 1.1em; color: #000;">${formatNaira(finalTotal)}</strong>
+                    </p>
+                    <p class="proof-note">
+                        After making the transfer, please click the button below to send your proof of payment (screenshot) and order details via WhatsApp to complete your order.
+                    </p>
+                    
+                    <button class="btn btn-primary" style="width: 100%; background-color: #25D366; border-color: #25D366; color: white; font-weight: 600;" onclick="confirmManualPayment()">
+                        📱 I Have Made the Payment (Send Proof)
+                    </button>
+                </div>
+            `;
+        }
+
+        // 4. Copy Account Number to Clipboard
+        function copyAccountNumber() {
+            navigator.clipboard.writeText('2050500424').then(() => {
+                alert('✅ Account number 2050500424 copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                alert('Please manually copy: 2050500424');
+            });
+        }
+
+        // 5. Handle Post-Payment Confirmation (Redirects to WhatsApp)
+        function confirmManualPayment() {
+            // Grab the final total from the newly injected HTML
+            const finalTotalText = document.querySelector('.cart-total[style*="font-weight: 800"] span:last-child').innerText;
+            const cartItemsCount = document.getElementById('cartCountHeader').innerText;
+            
+            // ⚠️ REPLACE WITH YOUR ACTUAL WHATSAPP NUMBER (e.g., 2348012345678 without the + sign)
+            const phoneNumber = "2347026641503"; 
+            
+            const message = `Hello ShopWave! I have made the bank transfer of ${finalTotalText} for my order (${cartItemsCount} items). Please find my proof of payment attached.`;
+            const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+            
+            // Open WhatsApp in a new tab
+            window.open(whatsappURL, '_blank');
+        }
+    </script>
+
+</body>
+</html>

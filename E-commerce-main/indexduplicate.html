@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopWave - Modern E-Commerce Store</title>
+    <meta name="description" content="Feature-rich online store template with product grids, cart UI, and checkout pages.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Paystack Inline JS -->
+    <script src="https://js.paystack.co/v1/inline.js"></script>
+
+    <!-- Logo Specific Styles -->
+    <style>
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .logo-img {
+            height: 32px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .logo-name {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: inherit; 
+        }
+    </style>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="showShop()">
+                <img src="images/ronaldo - Copy.webp" alt="ShopWave Logo" class="logo-img">
+                <span class="logo-name">ShopWave</span>
+            </a>
+
+            <div class="search-bar">
+                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" placeholder="Search for products..." id="searchInput">
+            </div>
+
+            <div class="nav-actions">
+                <button class="cart-btn" onclick="toggleCart()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"></circle>
+                        <circle cx="20" cy="21" r="1"></circle>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                    </svg>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Shop View -->
+    <main class="shop-view" id="shopView">
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Discover Premium Tech & Gadgets</h1>
+                <p>Upgrade your lifestyle with our curated collection of high-quality electronics and accessories.</p>
+                <a href="#products" class="btn btn-primary">Shop Now</a>
+            </div>
+        </section>
+
+        <section class="shop-section" id="products">
+            <div class="section-header">
+                <h2>Featured Products</h2>
+                <div class="filters">
+                    <button class="filter-btn active" data-category="all">All</button>
+                    <button class="filter-btn" data-category="electronics">Electronics</button>
+                    <button class="filter-btn" data-category="audio">Audio</button>
+                    <button class="filter-btn" data-category="wearables">Wearables</button>
+                </div>
+            </div>
+            <div class="product-grid" id="productGrid">
+                <!-- Products injected via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Cart Drawer -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <aside class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h3>Your Cart (<span id="cartCountHeader">0</span>)</h3>
+            <button class="close-cart" onclick="toggleCart()">✕</button>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items injected via JS -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total</span>
+                <span id="cartTotal">₦0</span>
+            </div>
+            <!-- Changed onclick to trigger Paystack directly -->
+            <button class="checkout-btn" id="checkoutBtn" onclick="triggerDirectPaystack()" disabled>Proceed to Checkout</button>
+        </div>
+    </aside>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Direct Paystack Integration Script -->
+    <script>
+        function triggerDirectPaystack() {
+            // 1. Get total amount from the cart drawer (e.g., "₦15,500")
+            const totalText = document.getElementById('cartTotal').innerText;
+            const totalAmount = parseFloat(totalText.replace(/[^0-9.-]+/g, ""));
+
+            if (!totalAmount || totalAmount <= 0) {
+                alert("Your cart is empty or the total is invalid.");
+                return;
+            }
+
+            // 2. Prompt for email (Paystack strictly requires an email to process payments and send receipts)
+            const email = prompt("Please enter your email address to receive your payment receipt:");
+            
+            if (!email || !email.includes('@')) {
+                alert("A valid email address is required by Paystack to process the payment.");
+                return;
+            }
+
+            // 3. Paystack requires the amount in kobo (Naira * 100)
+            const amountInKobo = Math.round(totalAmount * 100);
+
+            // 4. Generate a unique transaction reference
+            const reference = 'SHOPWAVE_' + Math.floor((Math.random() * 1000000000) + 1);
+
+            // 5. Setup Paystack Pop
+            const handler = PaystackPop.setup({
+                key: 'pk_live_YOUR_LIVE_PUBLIC_KEY_HERE', // ⚠️ REPLACE WITH YOUR ACTUAL pk_live_... KEY
+                email: email,
+                amount: amountInKobo,
+                currency: 'NGN',
+                ref: reference,
+                callback: function(response) {
+                    // Payment was successful!
+                    alert('Payment successful! Reference: ' + response.reference);
+                    
+                    // TODO: Send this reference to your backend to verify the transaction
+                    // fetch('/verify-payment', { method: 'POST', body: JSON.stringify({ ref: response.reference }) })
+                    
+                    // Clear cart and redirect to a success page
+                    // localStorage.removeItem('cart');
+                    window.location.href = '/success.html?ref=' + response.reference; 
+                },
+                onClose: function() {
+                    alert('Transaction was not completed. Window closed.');
+                }
+            });
+
+            // 6. Open the Paystack modal directly
+            handler.openIframe();
+        }
+    </script>
+
+</body>
+</html>
